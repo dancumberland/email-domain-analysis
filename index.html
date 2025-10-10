@@ -132,6 +132,7 @@
             overflow-y: auto;
             padding-right: 10px;
             flex: 1;
+            min-height: 400px;
         }
         .detail-chart-wrapper::-webkit-scrollbar {
             width: 8px;
@@ -432,6 +433,7 @@
 
         function renderDetailList(data) {
             elements.detailList.innerHTML = '';
+            console.log('renderDetailList called with', data.length, 'items');
 
             if (!data.length) {
                 elements.detailList.innerHTML = '<div class="detail-empty">No domains match your search.</div>';
@@ -473,6 +475,7 @@
             });
 
             elements.detailList.appendChild(fragment);
+            console.log('Appended', data.length, 'rows to detail list');
         }
 
         function openDetailPanel(category) {
@@ -480,6 +483,7 @@
             currentDetailData = getCategoryData(category);
             filteredDetailData = currentDetailData;
             currentHighlightDomain = null;
+            console.log('openDetailPanel:', category, 'with', currentDetailData.length, 'domains');
 
             const totalCount = currentDetailData.reduce((sum, entry) => sum + entry.count, 0);
             const totalDomains = currentDetailData.length;
