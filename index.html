@@ -44,82 +44,163 @@
             color: #7f8c8d;
             font-size: 0.9em;
         }
-        .controls {
-            display: flex;
-            gap: 30px;
-            justify-content: center;
-            align-items: flex-end;
-            flex-wrap: wrap;
-            margin-bottom: 15px;
-        }
-        .control-group {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            min-width: 220px;
-        }
-        .control-group label {
-            font-weight: 600;
-            color: #34495e;
-            font-size: 0.95em;
-        }
-        #category-filter,
-        #top-n-input {
-            border-radius: 6px;
-            border: 1px solid #d0d7de;
-            padding: 8px 10px;
-            font-size: 0.95em;
-        }
-        .top-n-wrapper {
-            display: flex;
-            gap: 10px;
-            align-items: center;
-        }
-        #top-n-reset {
-            padding: 8px 12px;
-            border-radius: 6px;
-            border: none;
-            background-color: #3498db;
-            color: #fff;
-            font-size: 0.9em;
-            cursor: pointer;
-        }
-        #top-n-reset:hover {
-            background-color: #2d7fb7;
-        }
-        #top-n-helper {
-            color: #7f8c8d;
-        }
-        .focus-note {
-            margin-top: 10px;
+        .instructions {
+            text-align: center;
             color: #34495e;
             font-size: 0.95em;
             font-style: italic;
+            margin-bottom: 10px;
         }
-        .detail-toggle .toggle-wrapper {
+        .layout {
             display: flex;
-            align-items: center;
-            gap: 10px;
+            gap: 20px;
+            flex-wrap: wrap;
         }
-        #detail-toggle {
-            width: 18px;
-            height: 18px;
+        .main-panel {
+            flex: 1 1 620px;
+            min-width: 320px;
         }
-        .detail-container {
-            margin-top: 25px;
+        .main-panel .chart-container {
+            height: 720px;
+        }
+        .detail-panel {
+            flex: 0 1 420px;
+            min-width: 300px;
             background: white;
             border-radius: 10px;
             box-shadow: 0 2px 10px rgba(0,0,0,0.1);
             padding: 20px;
+            display: flex;
+            flex-direction: column;
+            max-height: 720px;
         }
-        .detail-container.hidden {
+        .detail-panel.hidden {
             display: none;
         }
-        .detail-container h3 {
-            margin-top: 0;
-            margin-bottom: 15px;
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .detail-header h3 {
+            margin: 0;
             color: #2c3e50;
             font-size: 1.2em;
+        }
+        #detail-close {
+            background: none;
+            border: none;
+            font-size: 1.4em;
+            cursor: pointer;
+            color: #7f8c8d;
+        }
+        #detail-close:hover {
+            color: #2c3e50;
+        }
+        .detail-summary {
+            font-size: 0.9em;
+            color: #34495e;
+            margin-bottom: 15px;
+        }
+        .detail-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        #detail-search {
+            flex: 1;
+            padding: 8px 10px;
+            border: 1px solid #d0d7de;
+            border-radius: 6px;
+            font-size: 0.95em;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+        #detail-search:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.15);
+        }
+        .detail-count {
+            font-size: 0.85em;
+            color: #7f8c8d;
+            white-space: nowrap;
+        }
+        .detail-chart-wrapper {
+            overflow-y: auto;
+            padding-right: 10px;
+            flex: 1;
+        }
+        .detail-chart-wrapper::-webkit-scrollbar {
+            width: 8px;
+        }
+        .detail-chart-wrapper::-webkit-scrollbar-thumb {
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 4px;
+        }
+        #detail-chart {
+            width: 100%;
+        }
+        .detail-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .detail-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 6px 8px;
+            border-radius: 8px;
+            background: #f8fafc;
+            transition: background 0.2s ease;
+        }
+        .detail-row:hover {
+            background: #ecf4fb;
+        }
+        .detail-row.highlight {
+            background: rgba(52, 152, 219, 0.15);
+        }
+        .detail-row.highlight .detail-domain {
+            font-weight: 600;
+        }
+        .detail-row.highlight .detail-bar-fill {
+            background: linear-gradient(90deg, #e67e22, #e74c3c);
+        }
+        .detail-domain {
+            flex: 0 0 180px;
+            font-size: 0.95em;
+            color: #2c3e50;
+            word-break: break-word;
+        }
+        .detail-bar {
+            flex: 1;
+            height: 16px;
+            border-radius: 8px;
+            background: #e7f1fb;
+            position: relative;
+            overflow: hidden;
+        }
+        .detail-bar-fill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 0;
+            background: linear-gradient(90deg, #3498db, #1abc9c);
+        }
+        .detail-count-value {
+            font-size: 0.9em;
+            color: #34495e;
+            min-width: 70px;
+            text-align: right;
+        }
+        .detail-empty {
+            padding: 24px 10px;
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 0.95em;
         }
         .footer {
             text-align: center;
@@ -148,39 +229,29 @@
                 <div class="stat-label">Gmail Users</div>
             </div>
         </div>
-        <div class="controls">
-            <div class="control-group">
-                <label for="category-filter">Focus segment</label>
-                <select id="category-filter">
-                    <option value="All">All categories</option>
-                </select>
-            </div>
-            <div class="control-group">
-                <label for="top-n-input">Top domains shown</label>
-                    <input id="top-n-input" type="number" min="5" max="1000" step="5" value="100">
-                    <button id="top-n-reset" type="button">Show all</button>
-                </div>
-                <small id="top-n-helper">Displaying top 100 domains when a specific category is selected.</small>
-            </div>
-            <div class="control-group detail-toggle">
-                <label for="detail-toggle">Detail view</label>
-                <div class="toggle-wrapper">
-                    <input id="detail-toggle" type="checkbox">
-                    <span>Show bar chart</span>
-                </div>
-                <small>Use when you need larger labels.</small>
+        <p class="instructions">Click a category to explore its domains. The deep-dive panel will open on the right.</p>
+    </div>
+
+    <div class="layout">
+        <div class="main-panel">
+            <div class="chart-container">
+                <div id="sunburst-chart" style="width:100%;height:100%;"></div>
             </div>
         </div>
-        <p id="focus-note" class="focus-note">Currently viewing all categories.</p>
-    </div>
-
-    <div class="chart-container">
-        <div id="sunburst-chart" style="width:100%;height:700px;"></div>
-    </div>
-
-    <div id="detail-chart-container" class="detail-container hidden">
-        <h3 id="detail-title">Detail view</h3>
-        <div id="detail-chart" style="width:100%;height:600px;"></div>
+        <aside id="detail-panel" class="detail-panel hidden">
+            <div class="detail-header">
+                <h3 id="detail-title">Detail view</h3>
+                <button id="detail-close" aria-label="Close detail panel">×</button>
+            </div>
+            <div id="detail-summary" class="detail-summary"></div>
+            <div class="detail-controls">
+                <input id="detail-search" type="search" placeholder="Search domains..." aria-label="Search domains">
+                <div id="detail-count" class="detail-count"></div>
+            </div>
+            <div class="detail-chart-wrapper">
+                <div id="detail-list" class="detail-list"></div>
+            </div>
+        </aside>
     </div>
 
     <div class="footer">
@@ -188,7 +259,7 @@
         <p><em>Hover over segments to explore domain breakdown • Click to drill down</em></p>
     </div>
 
-    <script>
+        <script>
         const personalDomains = new Set([
             'gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'aol.com', 'icloud.com',
             'me.com', 'msn.com', 'live.com', 'mac.com', 'comcast.net', 'sbcglobal.net',
@@ -202,12 +273,8 @@
             'microsoft.com', 'apple.com', 'google.com'
         ]);
 
-        const DEFAULT_TOP_N = 100;
-        let fullDomainData = [];
-        let currentCategory = 'All';
-        let currentTopLimit = DEFAULT_TOP_N;
-        let showAllInCategory = false;
-        let chartInitialized = false;
+        const usTlds = new Set(['.com', '.org', '.net', '.us', '.io', '.co']);
+        const commonNonUsTlds = new Set(['.uk', '.au', '.nz', '.ca', '.de', '.fr', '.br', '.in', '.za', '.sg', '.ie', '.se', '.dk', '.fi']);
 
         const chartLayout = {
             font: { family: 'Segoe UI, Arial, sans-serif', size: 12 },
@@ -221,6 +288,25 @@
             displaylogo: false,
             modeBarButtonsToRemove: ['pan2d', 'lasso2d', 'select2d', 'autoScale2d']
         };
+
+        const elements = {
+            sunburst: document.getElementById('sunburst-chart'),
+            detailPanel: document.getElementById('detail-panel'),
+            detailTitle: document.getElementById('detail-title'),
+            detailSummary: document.getElementById('detail-summary'),
+            detailCount: document.getElementById('detail-count'),
+            detailList: document.getElementById('detail-list'),
+            detailClose: document.getElementById('detail-close'),
+            detailSearch: document.getElementById('detail-search')
+        };
+
+        let fullDomainData = [];
+        let chartInitialized = false;
+        let handlersAttached = false;
+        let currentDetail = null;
+        let currentDetailData = [];
+        let filteredDetailData = [];
+        let currentHighlightDomain = null;
 
         function categorizeDomain(domain) {
             if (personalDomains.has(domain)) {
@@ -238,27 +324,18 @@
             if (marqueeBusiness.has(domain)) {
                 return 'Tech/Fortune 500';
             }
-            return 'Business/Other';
+            const tld = domain.slice(domain.lastIndexOf('.'));
+            if (commonNonUsTlds.has(tld)) {
+                return 'Business (Non-US)';
+            }
+            if (usTlds.has(tld)) {
+                return 'Business (US)';
+            }
+            return 'Business (Other Global)';
         }
 
         function formatNumber(num) {
             return num.toLocaleString('en-US');
-        }
-
-        function getCategories(data) {
-            const categorySet = new Set();
-            data.forEach(entry => categorySet.add(categorizeDomain(entry.domain)));
-            return Array.from(categorySet).sort();
-        }
-
-        function populateCategoryOptions(categories) {
-            const select = document.getElementById('category-filter');
-            categories.forEach(category => {
-                const option = document.createElement('option');
-                option.value = category;
-                option.textContent = category;
-                select.appendChild(option);
-            });
         }
 
         function updateStats(data) {
@@ -273,239 +350,238 @@
             document.getElementById('summary-text').textContent = `Interactive breakdown of ${formatNumber(totalSubscribers)} subscribers across ${formatNumber(uniqueDomains)} unique domains.`;
         }
 
-        function buildAllSunburst(data) {
-            const totalSubscribers = data.reduce((sum, entry) => sum + entry.count, 0);
+        function getCategoryData(category) {
+            return fullDomainData
+                .filter(entry => categorizeDomain(entry.domain) === category)
+                .sort((a, b) => b.count - a.count);
+        }
+
+        function buildOverviewTrace() {
+            const categoryTotals = new Map();
+            let totalSubscribers = 0;
+
+            fullDomainData.forEach(entry => {
+                const category = categorizeDomain(entry.domain);
+                totalSubscribers += entry.count;
+                categoryTotals.set(category, (categoryTotals.get(category) || 0) + entry.count);
+            });
+
+            const sortedCategories = Array.from(categoryTotals.entries())
+                .sort((a, b) => b[1] - a[1]);
+
             const labels = ['Total'];
             const parents = [''];
             const values = [totalSubscribers];
-            const categoryMap = new Map();
 
-            data.forEach(entry => {
-                const category = categorizeDomain(entry.domain);
-                if (!categoryMap.has(category)) {
-                    categoryMap.set(category, labels.length);
-                    labels.push(category);
-                    parents.push('Total');
-                    values.push(0);
-                }
-
-                const categoryIndex = categoryMap.get(category);
-                values[categoryIndex] += entry.count;
-
-                labels.push(entry.domain);
-                parents.push(category);
-                values.push(entry.count);
+            sortedCategories.forEach(([category, count]) => {
+                labels.push(category);
+                parents.push('Total');
+                values.push(count);
             });
 
             return {
-                trace: {
-                    type: 'sunburst',
-                    labels,
-                    parents,
-                    values,
-                    branchvalues: 'total',
-                    hovertemplate: '<b>%{label}</b><br>Count: %{value:,}<br>Share: %{percentParent:.1%}<extra></extra>',
-                    insidetextorientation: 'radial'
-                },
-                focusNote: `Currently viewing all categories (${formatNumber(data.length)} unique domains). Select a segment from the dropdown to zoom in.`,
-                helperText: 'Select a specific segment to enable the top-domain controls.',
-                controlsDisabled: true
+                type: 'sunburst',
+                labels,
+                parents,
+                values,
+                branchvalues: 'total',
+                hovertemplate: '<b>%{label}</b><br>Count: %{value:,}<extra></extra>',
+                insidetextorientation: 'radial',
+                maxdepth: 2
             };
         }
 
-        function buildCategorySunburst(data, category, options) {
-            const filtered = data.filter(entry => categorizeDomain(entry.domain) === category)
-                                 .sort((a, b) => b.count - a.count);
-
-            const totalDomains = filtered.length;
-            const totalCount = filtered.reduce((sum, entry) => sum + entry.count, 0);
-
-            let displayed = filtered;
-            let remainderCount = 0;
-
-            if (!options.showAll && Number.isFinite(options.topLimit) && options.topLimit < filtered.length) {
-                displayed = filtered.slice(0, options.topLimit);
-                const displayedTotal = displayed.reduce((sum, entry) => sum + entry.count, 0);
-                remainderCount = totalCount - displayedTotal;
-            }
-
+        function buildDetailTrace(category) {
+            const detailData = getCategoryData(category);
             const labels = [category];
             const parents = [''];
-            const values = [totalCount];
+            const values = [detailData.reduce((sum, entry) => sum + entry.count, 0)];
 
-            displayed.forEach(entry => {
+            detailData.forEach(entry => {
                 labels.push(entry.domain);
                 parents.push(category);
                 values.push(entry.count);
             });
 
-            if (remainderCount > 0) {
-                labels.push('Other domains');
-                parents.push(category);
-                values.push(remainderCount);
-            }
-
-            const showingAll = remainderCount === 0;
-            const displayedDomains = showingAll ? totalDomains : displayed.length;
-
-            const focusNote = showingAll
-                ? `Viewing ${category}: showing all ${formatNumber(totalDomains)} domains (${formatNumber(totalCount)} subscribers).`
-                : `Viewing ${category}: top ${formatNumber(displayedDomains)} of ${formatNumber(totalDomains)} domains (${formatNumber(totalCount)} subscribers).`;
-
-            const helperText = showingAll
-                ? `Showing all ${formatNumber(totalDomains)} domains in ${category}.`
-                : `Showing top ${formatNumber(displayedDomains)} of ${formatNumber(totalDomains)} domains. ${formatNumber(totalDomains - displayedDomains)} additional domains are grouped as "Other domains".`;
-
             return {
-                trace: {
-                    type: 'sunburst',
-                    labels,
-                    parents,
-                    values,
-                    branchvalues: 'total',
-                    hovertemplate: '<b>%{label}</b><br>Count: %{value:,}<br>Share: %{percentParent:.1%}<extra></extra>',
-                    insidetextorientation: 'radial',
-                    maxdepth: 2
-                },
-                focusNote,
-                helperText,
-                controlsDisabled: false,
-                showingAll,
-                detailData: [
-                    ...displayed.map(entry => ({
-                        domain: entry.domain,
-                        count: entry.count
-                    })),
-                    ...(remainderCount > 0 ? [{ domain: 'Other domains', count: remainderCount }] : [])
-                ],
-                totalCount,
-                displayedCount: displayedDomains
+                type: 'sunburst',
+                labels,
+                parents,
+                values,
+                branchvalues: 'total',
+                hovertemplate: '<b>%{label}</b><br>Count: %{value:,}<extra></extra>',
+                insidetextorientation: 'radial',
+                maxdepth: 2
             };
         }
 
-        function renderSunburst() {
-            const options = {
-                topLimit: currentTopLimit,
-                showAll: showAllInCategory
-            };
-
-            const buildResult = currentCategory === 'All'
-                ? { ...buildAllSunburst(fullDomainData), detailData: null }
-                : buildCategorySunburst(fullDomainData, currentCategory, options);
-
+        function renderSunburst(trace) {
+            const plotTrace = trace || buildOverviewTrace();
             if (!chartInitialized) {
-                Plotly.newPlot('sunburst-chart', [buildResult.trace], chartLayout, chartConfig);
+                Plotly.newPlot(elements.sunburst, [plotTrace], chartLayout, chartConfig);
                 chartInitialized = true;
             } else {
-                Plotly.react('sunburst-chart', [buildResult.trace], chartLayout, chartConfig);
-            }
-
-            document.getElementById('focus-note').textContent = buildResult.focusNote;
-
-            const topNInput = document.getElementById('top-n-input');
-            const topNReset = document.getElementById('top-n-reset');
-            const topNHelper = document.getElementById('top-n-helper');
-            const detailToggle = document.getElementById('detail-toggle');
-            const detailContainer = document.getElementById('detail-chart-container');
-
-            const controlsDisabled = buildResult.controlsDisabled;
-            topNInput.disabled = controlsDisabled;
-            topNReset.disabled = controlsDisabled;
-            topNHelper.textContent = buildResult.helperText;
-
-            if (controlsDisabled) {
-                topNInput.value = DEFAULT_TOP_N;
-            }
-
-            detailToggle.disabled = controlsDisabled;
-            if (controlsDisabled) {
-                detailToggle.checked = false;
-            }
-
-            if (!controlsDisabled && detailToggle.checked) {
-                renderDetailChart(currentCategory, buildResult.detailData, buildResult.totalCount, buildResult.displayedCount);
-                detailContainer.classList.remove('hidden');
-            } else {
-                detailContainer.classList.add('hidden');
+                Plotly.react(elements.sunburst, [plotTrace], chartLayout, chartConfig);
             }
         }
 
-        function renderDetailChart(category, detailData, totalCount, displayedCount) {
-            if (!detailData) {
+        function renderDetailCount(count) {
+            elements.detailCount.textContent = count ? `${formatNumber(count)} domains` : '';
+        }
+
+        function renderDetailList(data) {
+            elements.detailList.innerHTML = '';
+
+            if (!data.length) {
+                elements.detailList.innerHTML = '<div class="detail-empty">No domains match your search.</div>';
                 return;
             }
 
-            const detailTitle = document.getElementById('detail-title');
-            detailTitle.textContent = `${category} — ${displayedCount.toLocaleString('en-US')} domains (${totalCount.toLocaleString('en-US')} subscribers)`;
+            const maxCount = data[0].count || 1;
+            const fragment = document.createDocumentFragment();
 
-            const labels = detailData.map(item => item.domain);
-            const values = detailData.map(item => item.count);
+            data.forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'detail-row';
+                row.dataset.domain = item.domain;
 
-            const trace = {
-                type: 'bar',
-                x: values,
-                y: labels,
-                orientation: 'h',
-                marker: {
-                    color: '#3498db'
-                },
-                hovertemplate: '<b>%{y}</b><br>Count: %{x:,}<extra></extra>'
-            };
-
-            const layout = {
-                margin: { l: 150, r: 40, t: 10, b: 40 },
-                yaxis: {
-                    automargin: true,
-                    title: 'Domain'
-                },
-                xaxis: {
-                    title: 'Subscribers'
+                if (currentHighlightDomain && currentHighlightDomain === item.domain) {
+                    row.classList.add('highlight');
                 }
-            };
 
-            Plotly.react('detail-chart', [trace], layout, { responsive: true, displaylogo: false });
+                const domainDiv = document.createElement('div');
+                domainDiv.className = 'detail-domain';
+                domainDiv.textContent = item.domain;
+
+                const barWrapper = document.createElement('div');
+                barWrapper.className = 'detail-bar';
+                const barFill = document.createElement('div');
+                barFill.className = 'detail-bar-fill';
+                const percentage = maxCount === 0 ? 0 : (item.count / maxCount) * 100;
+                barFill.style.width = `${Math.min(Math.max(percentage, 2), 100)}%`;
+                barWrapper.appendChild(barFill);
+
+                const countDiv = document.createElement('div');
+                countDiv.className = 'detail-count-value';
+                countDiv.textContent = formatNumber(item.count);
+
+                row.appendChild(domainDiv);
+                row.appendChild(barWrapper);
+                row.appendChild(countDiv);
+                fragment.appendChild(row);
+            });
+
+            elements.detailList.appendChild(fragment);
+        }
+
+        function openDetailPanel(category) {
+            currentDetail = category;
+            currentDetailData = getCategoryData(category);
+            filteredDetailData = currentDetailData;
+            currentHighlightDomain = null;
+
+            const totalCount = currentDetailData.reduce((sum, entry) => sum + entry.count, 0);
+            const totalDomains = currentDetailData.length;
+
+            elements.detailTitle.textContent = category;
+            elements.detailSummary.textContent = `Showing ${formatNumber(totalDomains)} domains • ${formatNumber(totalCount)} subscribers`;
+            elements.detailSearch.value = '';
+            elements.detailSearch.placeholder = `Search ${category.toLowerCase()} domains...`;
+
+            renderDetailList(filteredDetailData);
+            renderDetailCount(filteredDetailData.length);
+
+            elements.detailPanel.classList.remove('hidden');
+
+            elements.detailSearch.oninput = () => {
+                const query = elements.detailSearch.value.trim().toLowerCase();
+                filteredDetailData = query
+                    ? currentDetailData.filter(item => item.domain.toLowerCase().includes(query))
+                    : currentDetailData;
+
+                if (!filteredDetailData.some(item => item.domain === currentHighlightDomain)) {
+                    currentHighlightDomain = null;
+                }
+
+                renderDetailList(filteredDetailData);
+                renderDetailCount(filteredDetailData.length);
+            };
+        }
+
+        function closeDetailPanel() {
+            elements.detailPanel.classList.add('hidden');
+            elements.detailSearch.value = '';
+            elements.detailSearch.oninput = null;
+            renderDetailCount(0);
+            elements.detailList.innerHTML = '';
+            currentDetail = null;
+            currentDetailData = [];
+            filteredDetailData = [];
+            currentHighlightDomain = null;
+        }
+
+        function escapeForSelector(value) {
+            if (window.CSS && typeof window.CSS.escape === 'function') {
+                return CSS.escape(value);
+            }
+            return value.replace(/([ !"#$%&'()*+,./:;<=>?@[\]^`{|}~])/g, '\\$1');
+        }
+
+        function highlightDomain(domain) {
+            if (!domain) {
+                return;
+            }
+
+            currentHighlightDomain = domain;
+            renderDetailList(filteredDetailData);
+            const escapedDomain = escapeForSelector(domain);
+            const row = elements.detailList.querySelector(`.detail-row[data-domain="${escapedDomain}"]`);
+            if (row) {
+                row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            }
         }
 
         function attachEventHandlers() {
-            const categorySelect = document.getElementById('category-filter');
-            const topNInput = document.getElementById('top-n-input');
-            const topNReset = document.getElementById('top-n-reset');
-            const detailToggle = document.getElementById('detail-toggle');
+            if (handlersAttached) {
+                return;
+            }
+            handlersAttached = true;
 
-            categorySelect.addEventListener('change', () => {
-                currentCategory = categorySelect.value;
-                currentTopLimit = DEFAULT_TOP_N;
-                showAllInCategory = false;
-                topNInput.value = DEFAULT_TOP_N;
-                detailToggle.checked = false;
-                renderSunburst();
+            elements.detailClose.addEventListener('click', () => {
+                closeDetailPanel();
+                renderSunburst(buildOverviewTrace());
             });
 
-            topNInput.addEventListener('change', () => {
-                const min = parseInt(topNInput.min, 10);
-                const max = parseInt(topNInput.max, 10);
-                let value = parseInt(topNInput.value, 10);
-                if (Number.isNaN(value)) {
-                    value = DEFAULT_TOP_N;
+            elements.sunburst.on('plotly_click', (event) => {
+                if (!event.points || !event.points.length) {
+                    return;
                 }
-                value = Math.min(Math.max(value, min), max);
-                topNInput.value = value;
-                currentTopLimit = value;
-                showAllInCategory = false;
-                renderSunburst();
+
+                const point = event.points[0];
+                const label = point.label;
+                const parent = point.parent;
+
+                if (!parent || parent === '') {
+                    closeDetailPanel();
+                    renderSunburst(buildOverviewTrace());
+                    return;
+                }
+
+                if (parent === 'Total') {
+                    renderSunburst(buildDetailTrace(label));
+                    openDetailPanel(label);
+                } else if (currentDetail && parent === currentDetail && label !== 'Other domains') {
+                    highlightDomain(label);
+                }
             });
 
-            topNReset.addEventListener('click', () => {
-                showAllInCategory = true;
-                renderSunburst();
-            });
-
-            detailToggle.addEventListener('change', () => {
-                renderSunburst();
+            elements.sunburst.on('plotly_doubleclick', () => {
+                closeDetailPanel();
+                renderSunburst(buildOverviewTrace());
             });
         }
 
-        fetch('domain_analysis/domain_analysis.json')
+        fetch('domain_analysis.json')
             .then(response => {
                 if (!response.ok) {
                     throw new Error('Failed to load domain data');
@@ -515,14 +591,14 @@
             .then(domainData => {
                 fullDomainData = domainData;
                 updateStats(fullDomainData);
-                populateCategoryOptions(getCategories(fullDomainData));
+                renderSunburst(buildOverviewTrace());
                 attachEventHandlers();
-                renderSunburst();
             })
             .catch(error => {
                 document.getElementById('summary-text').textContent = 'Unable to load domain data.';
                 console.error(error);
             });
     </script>
+
 </body>
 </html>
