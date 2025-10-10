@@ -313,6 +313,8 @@
         let currentDetailData = [];
         let filteredDetailData = [];
         let currentHighlightDomain = null;
+        let showAllDomains = false;
+        const INITIAL_DOMAIN_LIMIT = 100;
 
         function categorizeDomain(domain) {
             if (personalDomains.has(domain)) {
@@ -436,17 +438,19 @@
         }
 
         function renderDetailList(data) {
-            elements.detailList.innerHTML = '';
+            requestAnimationFrame(() => {
+                elements.detailList.innerHTML = '';
 
-            if (!data.length) {
-                elements.detailList.innerHTML = '<div class="detail-empty">No domains match your search.</div>';
-                return;
-            }
+                if (!data.length) {
+                    elements.detailList.innerHTML = '<div class="detail-empty">No domains match your search.</div>';
+                    return;
+                }
 
-            const maxCount = data[0].count || 1;
-            const fragment = document.createDocumentFragment();
+                const displayData = showAllDomains ? data : data.slice(0, INITIAL_DOMAIN_LIMIT);
+                const maxCount = data[0].count || 1;
+                const fragment = document.createDocumentFragment();
 
-            data.forEach(item => {
+                displayData.forEach(item => {
                 const row = document.createElement('div');
                 row.className = 'detail-row';
                 row.dataset.domain = item.domain;
@@ -477,7 +481,21 @@
                 fragment.appendChild(row);
             });
 
-            elements.detailList.appendChild(fragment);
+                elements.detailList.appendChild(fragment);
+
+                if (!showAllDomains && data.length > INITIAL_DOMAIN_LIMIT) {
+                    const showMoreBtn = document.createElement('button');
+                    showMoreBtn.textContent = `Show all ${formatNumber(data.length)} domains`;
+                    showMoreBtn.style.cssText = 'width: 100%; padding: 10px; margin-top: 10px; background: #3498db; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.9em;';
+                    showMoreBtn.onmouseover = () => showMoreBtn.style.background = '#2980b9';
+                    showMoreBtn.onmouseout = () => showMoreBtn.style.background = '#3498db';
+                    showMoreBtn.onclick = () => {
+                        showAllDomains = true;
+                        renderDetailList(filteredDetailData);
+                    };
+                    elements.detailList.appendChild(showMoreBtn);
+                }
+            });
         }
 
         function openDetailPanel(category) {
@@ -485,6 +503,7 @@
             currentDetailData = getCategoryData(category);
             filteredDetailData = currentDetailData;
             currentHighlightDomain = null;
+            showAllDomains = false;
 
             const totalCount = currentDetailData.reduce((sum, entry) => sum + entry.count, 0);
             const totalDomains = currentDetailData.length;
@@ -494,23 +513,31 @@
             elements.detailSearch.value = '';
             elements.detailSearch.placeholder = `Search ${category.toLowerCase()} domains...`;
 
-            renderDetailList(filteredDetailData);
-            renderDetailCount(filteredDetailData.length);
-
             elements.detailPanel.classList.remove('hidden');
-
-            elements.detailSearch.oninput = () => {
-                const query = elements.detailSearch.value.trim().toLowerCase();
-                filteredDetailData = query
-                    ? currentDetailData.filter(item => item.domain.toLowerCase().includes(query))
-                    : currentDetailData;
-
-                if (!filteredDetailData.some(item => item.domain === currentHighlightDomain)) {
-                    currentHighlightDomain = null;
-                }
-
+            
+            requestAnimationFrame(() => {
+                elements.detailPanel.offsetHeight;
                 renderDetailList(filteredDetailData);
                 renderDetailCount(filteredDetailData.length);
+            });
+
+            let searchTimeout;
+            elements.detailSearch.oninput = () => {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(() => {
+                    const query = elements.detailSearch.value.trim().toLowerCase();
+                    showAllDomains = false;
+                    filteredDetailData = query
+                        ? currentDetailData.filter(item => item.domain.toLowerCase().includes(query))
+                        : currentDetailData;
+
+                    if (!filteredDetailData.some(item => item.domain === currentHighlightDomain)) {
+                        currentHighlightDomain = null;
+                    }
+
+                    renderDetailList(filteredDetailData);
+                    renderDetailCount(filteredDetailData.length);
+                }, 150);
             };
         }
 
@@ -524,6 +551,7 @@
             currentDetailData = [];
             filteredDetailData = [];
             currentHighlightDomain = null;
+            showAllDomains = false;
         }
 
         function escapeForSelector(value) {
