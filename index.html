@@ -516,9 +516,10 @@
             elements.detailPanel.classList.remove('hidden');
             
             requestAnimationFrame(() => {
-                elements.detailPanel.offsetHeight;
-                renderDetailList(filteredDetailData);
-                renderDetailCount(filteredDetailData.length);
+                requestAnimationFrame(() => {
+                    renderDetailList(filteredDetailData);
+                    renderDetailCount(filteredDetailData.length);
+                });
             });
 
             let searchTimeout;
