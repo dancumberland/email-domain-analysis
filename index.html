@@ -56,18 +56,18 @@
 <body>
     <div class="header">
         <h1>Email Domain Distribution Analysis</h1>
-        <p>Interactive breakdown of 12,705 email subscribers by domain categories</p>
+        <p id="summary-text">Interactive breakdown of subscriber domains with full drill-down</p>
         <div class="stats">
             <div class="stat-item">
-                <div class="stat-number">12,705</div>
+                <div class="stat-number" id="total-subscribers">–</div>
                 <div class="stat-label">Total Subscribers</div>
             </div>
             <div class="stat-item">
-                <div class="stat-number">5,932</div>
+                <div class="stat-number" id="unique-domains">–</div>
                 <div class="stat-label">Unique Domains</div>
             </div>
             <div class="stat-item">
-                <div class="stat-number">30.3%</div>
+                <div class="stat-number" id="gmail-percentage">–</div>
                 <div class="stat-label">Gmail Users</div>
             </div>
         </div>
@@ -78,49 +78,130 @@
     </div>
     
     <div class="footer">
-        <p>Data visualization by Dan Cumberland | <a href="https://themeaningmovement.com">The Meaning Movement</a></p>
+        <p>Data visualization by Dan Cumberland | <a href="https://dancumberlandlabs.com">Dan Cumberland Labs</a></p>
         <p><em>Hover over segments to explore domain breakdown • Click to drill down</em></p>
     </div>
 
     <script>
-        // Data for the sunburst chart
-        var data = [{
-            type: "sunburst",
-            labels: [
-                "Total", "Personal Email", "Business/Other", "Education", "Government", "Real Estate", "Tech/Fortune 500",
-                "gmail.com", "yahoo.com", "hotmail.com", "outlook.com", "aol.com", "icloud.com",
-                "kw.com", "Various Business", "Universities", "Gov Agencies", "cisco.com", "amazon.com"
-            ],
-            parents: [
-                "", "Total", "Total", "Total", "Total", "Total", "Total",
-                "Personal Email", "Personal Email", "Personal Email", "Personal Email", "Personal Email", "Personal Email",
-                "Real Estate", "Business/Other", "Education", "Government", "Tech/Fortune 500", "Tech/Fortune 500"
-            ],
-            values: [
-                12705, 5273, 6200, 704, 242, 175, 100,
-                3844, 652, 361, 112, 88, 68,
-                175, 5800, 704, 242, 50, 50
-            ],
-            branchvalues: "total",
-            hovertemplate: '<b>%{label}</b><br>Count: %{value}<br>Percentage: %{percentParent}<extra></extra>',
-            maxdepth: 3,
-            insidetextorientation: 'radial'
-        }];
+        const personalDomains = new Set([
+            'gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'aol.com', 'icloud.com',
+            'me.com', 'msn.com', 'live.com', 'mac.com', 'comcast.net', 'sbcglobal.net',
+            'verizon.net', 'cox.net', 'att.net', 'charter.com', 'yahoo.co.uk', 'yahoo.fr',
+            'yahoo.com.br', 'hotmail.co.uk', 'googlemail.com', 'ymail.com', 'rocketmail.com',
+            'gmx.de', 'web.de', 'btinternet.com'
+        ]);
 
-        var layout = {
-            font: {family: "Segoe UI, Arial, sans-serif", size: 12},
-            margin: {l: 0, r: 0, b: 0, t: 0},
-            sunburstcolorway: ["#3498db", "#e74c3c", "#f39c12", "#2ecc71", "#9b59b6", "#1abc9c", "#34495e"]
-        };
+        const marqueeBusiness = new Set([
+            'cisco.com', 'amazon.com', 'fedex.com', 'ford.com', 'disney.com', 'siemens.com',
+            'microsoft.com', 'apple.com', 'google.com'
+        ]);
 
-        var config = {
-            responsive: true,
-            displayModeBar: true,
-            displaylogo: false,
-            modeBarButtonsToRemove: ['pan2d', 'lasso2d', 'select2d', 'autoScale2d']
-        };
+        function categorizeDomain(domain) {
+            if (personalDomains.has(domain)) {
+                return 'Personal Email';
+            }
+            if (domain.endsWith('.edu')) {
+                return 'Education';
+            }
+            if (domain.endsWith('.gov') || domain.endsWith('.mil')) {
+                return 'Government';
+            }
+            if (domain === 'kw.com') {
+                return 'Real Estate';
+            }
+            if (marqueeBusiness.has(domain)) {
+                return 'Tech/Fortune 500';
+            }
+            return 'Business/Other';
+        }
 
-        Plotly.newPlot('sunburst-chart', data, layout, config);
+        function formatNumber(num) {
+            return num.toLocaleString('en-US');
+        }
+
+        function buildSunburst(data) {
+            const labels = ['Total'];
+            const parents = [''];
+            const values = [0];
+            const hovertext = ['Total Subscribers'];
+            const categoryMap = new Map();
+
+            let totalCount = 0;
+
+            data.forEach(entry => {
+                totalCount += entry.count;
+                const category = categorizeDomain(entry.domain);
+
+                if (!categoryMap.has(category)) {
+                    labels.push(category);
+                    parents.push('Total');
+                    values.push(0);
+                    hovertext.push(`${category}`);
+                    categoryMap.set(category, labels.length - 1);
+                }
+
+                const categoryIndex = categoryMap.get(category);
+                values[categoryIndex] += entry.count;
+
+                labels.push(entry.domain);
+                parents.push(category);
+                values.push(entry.count);
+                hovertext.push(`${entry.domain}`);
+            });
+
+            values[0] = totalCount;
+
+            return {
+                type: 'sunburst',
+                labels,
+                parents,
+                values,
+                branchvalues: 'total',
+                hovertemplate: '<b>%{label}</b><br>Count: %{value:,}<br>Share: %{percentParent:.1%}<extra></extra>',
+                insidetextorientation: 'radial'
+            };
+        }
+
+        function updateStats(data) {
+            const totalSubscribers = data.reduce((sum, entry) => sum + entry.count, 0);
+            const uniqueDomains = data.length;
+            const gmailEntry = data.find(entry => entry.domain === 'gmail.com');
+            const gmailPercentage = gmailEntry ? (gmailEntry.count / totalSubscribers) * 100 : 0;
+
+            document.getElementById('total-subscribers').textContent = formatNumber(totalSubscribers);
+            document.getElementById('unique-domains').textContent = formatNumber(uniqueDomains);
+            document.getElementById('gmail-percentage').textContent = `${gmailPercentage.toFixed(1)}%`;
+            document.getElementById('summary-text').textContent = `Interactive breakdown of ${formatNumber(totalSubscribers)} subscribers across ${formatNumber(uniqueDomains)} unique domains.`;
+        }
+
+        fetch('domain_analysis/domain_analysis.json')
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Failed to load domain data');
+                }
+                return response.json();
+            })
+            .then(domainData => {
+                updateStats(domainData);
+                const sunburstData = buildSunburst(domainData);
+                const layout = {
+                    font: { family: 'Segoe UI, Arial, sans-serif', size: 12 },
+                    margin: { l: 0, r: 0, b: 0, t: 0 },
+                    sunburstcolorway: ['#3498db', '#e74c3c', '#f39c12', '#2ecc71', '#9b59b6', '#1abc9c', '#34495e']
+                };
+                const config = {
+                    responsive: true,
+                    displayModeBar: true,
+                    displaylogo: false,
+                    modeBarButtonsToRemove: ['pan2d', 'lasso2d', 'select2d', 'autoScale2d']
+                };
+
+                Plotly.newPlot('sunburst-chart', [sunburstData], layout, config);
+            })
+            .catch(error => {
+                document.getElementById('summary-text').textContent = 'Unable to load domain data.';
+                console.error(error);
+            });
     </script>
 </body>
 </html>
