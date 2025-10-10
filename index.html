@@ -96,6 +96,31 @@
             font-size: 0.95em;
             font-style: italic;
         }
+        .detail-toggle .toggle-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        #detail-toggle {
+            width: 18px;
+            height: 18px;
+        }
+        .detail-container {
+            margin-top: 25px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+        .detail-container.hidden {
+            display: none;
+        }
+        .detail-container h3 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: #2c3e50;
+            font-size: 1.2em;
+        }
         .footer {
             text-align: center;
             margin-top: 30px;
@@ -132,20 +157,32 @@
             </div>
             <div class="control-group">
                 <label for="top-n-input">Top domains shown</label>
-                <div class="top-n-wrapper">
                     <input id="top-n-input" type="number" min="5" max="1000" step="5" value="100">
                     <button id="top-n-reset" type="button">Show all</button>
                 </div>
                 <small id="top-n-helper">Displaying top 100 domains when a specific category is selected.</small>
             </div>
+            <div class="control-group detail-toggle">
+                <label for="detail-toggle">Detail view</label>
+                <div class="toggle-wrapper">
+                    <input id="detail-toggle" type="checkbox">
+                    <span>Show bar chart</span>
+                </div>
+                <small>Use when you need larger labels.</small>
+            </div>
         </div>
         <p id="focus-note" class="focus-note">Currently viewing all categories.</p>
     </div>
-    
+
     <div class="chart-container">
         <div id="sunburst-chart" style="width:100%;height:700px;"></div>
     </div>
-    
+
+    <div id="detail-chart-container" class="detail-container hidden">
+        <h3 id="detail-title">Detail view</h3>
+        <div id="detail-chart" style="width:100%;height:600px;"></div>
+    </div>
+
     <div class="footer">
         <p>Data visualization by Dan Cumberland | <a href="https://dancumberlandlabs.com">Dan Cumberland Labs</a></p>
         <p><em>Hover over segments to explore domain breakdown • Click to drill down</em></p>
@@ -333,7 +370,16 @@
                 focusNote,
                 helperText,
                 controlsDisabled: false,
-                showingAll
+                showingAll,
+                detailData: [
+                    ...displayed.map(entry => ({
+                        domain: entry.domain,
+                        count: entry.count
+                    })),
+                    ...(remainderCount > 0 ? [{ domain: 'Other domains', count: remainderCount }] : [])
+                ],
+                totalCount,
+                displayedCount: displayedDomains
             };
         }
 
@@ -344,7 +390,7 @@
             };
 
             const buildResult = currentCategory === 'All'
-                ? buildAllSunburst(fullDomainData)
+                ? { ...buildAllSunburst(fullDomainData), detailData: null }
                 : buildCategorySunburst(fullDomainData, currentCategory, options);
 
             if (!chartInitialized) {
@@ -359,6 +405,8 @@
             const topNInput = document.getElementById('top-n-input');
             const topNReset = document.getElementById('top-n-reset');
             const topNHelper = document.getElementById('top-n-helper');
+            const detailToggle = document.getElementById('detail-toggle');
+            const detailContainer = document.getElementById('detail-chart-container');
 
             const controlsDisabled = buildResult.controlsDisabled;
             topNInput.disabled = controlsDisabled;
@@ -368,18 +416,68 @@
             if (controlsDisabled) {
                 topNInput.value = DEFAULT_TOP_N;
             }
+
+            detailToggle.disabled = controlsDisabled;
+            if (controlsDisabled) {
+                detailToggle.checked = false;
+            }
+
+            if (!controlsDisabled && detailToggle.checked) {
+                renderDetailChart(currentCategory, buildResult.detailData, buildResult.totalCount, buildResult.displayedCount);
+                detailContainer.classList.remove('hidden');
+            } else {
+                detailContainer.classList.add('hidden');
+            }
+        }
+
+        function renderDetailChart(category, detailData, totalCount, displayedCount) {
+            if (!detailData) {
+                return;
+            }
+
+            const detailTitle = document.getElementById('detail-title');
+            detailTitle.textContent = `${category} — ${displayedCount.toLocaleString('en-US')} domains (${totalCount.toLocaleString('en-US')} subscribers)`;
+
+            const labels = detailData.map(item => item.domain);
+            const values = detailData.map(item => item.count);
+
+            const trace = {
+                type: 'bar',
+                x: values,
+                y: labels,
+                orientation: 'h',
+                marker: {
+                    color: '#3498db'
+                },
+                hovertemplate: '<b>%{y}</b><br>Count: %{x:,}<extra></extra>'
+            };
+
+            const layout = {
+                margin: { l: 150, r: 40, t: 10, b: 40 },
+                yaxis: {
+                    automargin: true,
+                    title: 'Domain'
+                },
+                xaxis: {
+                    title: 'Subscribers'
+                }
+            };
+
+            Plotly.react('detail-chart', [trace], layout, { responsive: true, displaylogo: false });
         }
 
         function attachEventHandlers() {
             const categorySelect = document.getElementById('category-filter');
             const topNInput = document.getElementById('top-n-input');
             const topNReset = document.getElementById('top-n-reset');
+            const detailToggle = document.getElementById('detail-toggle');
 
             categorySelect.addEventListener('change', () => {
                 currentCategory = categorySelect.value;
                 currentTopLimit = DEFAULT_TOP_N;
                 showAllInCategory = false;
                 topNInput.value = DEFAULT_TOP_N;
+                detailToggle.checked = false;
                 renderSunburst();
             });
 
@@ -399,6 +497,10 @@
 
             topNReset.addEventListener('click', () => {
                 showAllInCategory = true;
+                renderSunburst();
+            });
+
+            detailToggle.addEventListener('change', () => {
                 renderSunburst();
             });
         }
