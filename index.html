@@ -157,6 +157,7 @@
             border-radius: 8px;
             background: #f8fafc;
             transition: background 0.2s ease;
+            flex-wrap: nowrap;
         }
         .detail-row:hover {
             background: #ecf4fb;
@@ -171,10 +172,12 @@
             background: linear-gradient(90deg, #e67e22, #e74c3c);
         }
         .detail-domain {
-            flex: 0 0 180px;
-            font-size: 0.95em;
+            flex: 0 0 140px;
+            font-size: 0.9em;
             color: #2c3e50;
-            word-break: break-word;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
         .detail-bar {
             flex: 1;
@@ -195,7 +198,8 @@
         .detail-count-value {
             font-size: 0.9em;
             color: #34495e;
-            min-width: 70px;
+            min-width: 60px;
+            flex-shrink: 0;
             text-align: right;
         }
         .detail-empty {
@@ -433,7 +437,6 @@
 
         function renderDetailList(data) {
             elements.detailList.innerHTML = '';
-            console.log('renderDetailList called with', data.length, 'items');
 
             if (!data.length) {
                 elements.detailList.innerHTML = '<div class="detail-empty">No domains match your search.</div>';
@@ -455,7 +458,6 @@
                 const domainDiv = document.createElement('div');
                 domainDiv.className = 'detail-domain';
                 domainDiv.textContent = item.domain;
-                console.log('Creating row for domain:', item.domain, 'count:', item.count);
 
                 const barWrapper = document.createElement('div');
                 barWrapper.className = 'detail-bar';
@@ -476,7 +478,6 @@
             });
 
             elements.detailList.appendChild(fragment);
-            console.log('Appended', data.length, 'rows to detail list');
         }
 
         function openDetailPanel(category) {
@@ -484,7 +485,6 @@
             currentDetailData = getCategoryData(category);
             filteredDetailData = currentDetailData;
             currentHighlightDomain = null;
-            console.log('openDetailPanel:', category, 'with', currentDetailData.length, 'domains');
 
             const totalCount = currentDetailData.reduce((sum, entry) => sum + entry.count, 0);
             const totalDomains = currentDetailData.length;
