@@ -433,6 +433,34 @@
             }
         }
 
+        function resizePlotSoon() {
+            const el = elements.sunburst;
+            if (!el) return;
+            requestAnimationFrame(() => {
+                Plotly.Plots.resize(el);
+                requestAnimationFrame(() => {
+                    Plotly.Plots.resize(el);
+                    setTimeout(() => Plotly.Plots.resize(el), 120);
+                });
+            });
+        }
+
+        function setupResizeObserver() {
+            try {
+                if (window.ResizeObserver) {
+                    const ro = new ResizeObserver(() => resizePlotSoon());
+                    const layoutEl = document.querySelector('.layout');
+                    if (layoutEl) ro.observe(layoutEl);
+                    const mainPanel = document.querySelector('.main-panel');
+                    if (mainPanel) ro.observe(mainPanel);
+                } else {
+                    window.addEventListener('resize', resizePlotSoon);
+                }
+            } catch (e) {
+                window.addEventListener('resize', resizePlotSoon);
+            }
+        }
+
         function renderDetailCount(count) {
             elements.detailCount.textContent = count ? `${formatNumber(count)} domains` : '';
         }
@@ -514,11 +542,13 @@
             elements.detailSearch.placeholder = `Search ${category.toLowerCase()} domains...`;
 
             elements.detailPanel.classList.remove('hidden');
+            resizePlotSoon();
             
             requestAnimationFrame(() => {
                 requestAnimationFrame(() => {
                     renderDetailList(filteredDetailData);
                     renderDetailCount(filteredDetailData.length);
+                    resizePlotSoon();
                 });
             });
 
@@ -538,12 +568,14 @@
 
                     renderDetailList(filteredDetailData);
                     renderDetailCount(filteredDetailData.length);
+                    resizePlotSoon();
                 }, 150);
             };
         }
 
         function closeDetailPanel() {
             elements.detailPanel.classList.add('hidden');
+            resizePlotSoon();
             elements.detailSearch.value = '';
             elements.detailSearch.oninput = null;
             renderDetailCount(0);
@@ -585,6 +617,7 @@
             elements.detailClose.addEventListener('click', () => {
                 closeDetailPanel();
                 renderSunburst(buildOverviewTrace());
+                resizePlotSoon();
             });
 
             elements.sunburst.on('plotly_click', (event) => {
@@ -605,6 +638,7 @@
                 if (parent === 'Total') {
                     renderSunburst(buildDetailTrace(label));
                     openDetailPanel(label);
+                    resizePlotSoon();
                 } else if (currentDetail && parent === currentDetail) {
                     highlightDomain(label);
                 } else if (parent === '') {
@@ -616,6 +650,7 @@
             elements.sunburst.on('plotly_doubleclick', () => {
                 closeDetailPanel();
                 renderSunburst(buildOverviewTrace());
+                resizePlotSoon();
             });
         }
 
@@ -630,7 +665,9 @@
                 fullDomainData = domainData;
                 updateStats(fullDomainData);
                 renderSunburst(buildOverviewTrace());
+                resizePlotSoon();
                 attachEventHandlers();
+                setupResizeObserver();
             })
             .catch(error => {
                 document.getElementById('summary-text').textContent = 'Unable to load domain data.';
