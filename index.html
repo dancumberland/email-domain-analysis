@@ -44,6 +44,58 @@
             color: #7f8c8d;
             font-size: 0.9em;
         }
+        .controls {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 220px;
+        }
+        .control-group label {
+            font-weight: 600;
+            color: #34495e;
+            font-size: 0.95em;
+        }
+        #category-filter,
+        #top-n-input {
+            border-radius: 6px;
+            border: 1px solid #d0d7de;
+            padding: 8px 10px;
+            font-size: 0.95em;
+        }
+        .top-n-wrapper {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        #top-n-reset {
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: none;
+            background-color: #3498db;
+            color: #fff;
+            font-size: 0.9em;
+            cursor: pointer;
+        }
+        #top-n-reset:hover {
+            background-color: #2d7fb7;
+        }
+        #top-n-helper {
+            color: #7f8c8d;
+        }
+        .focus-note {
+            margin-top: 10px;
+            color: #34495e;
+            font-size: 0.95em;
+            font-style: italic;
+        }
         .footer {
             text-align: center;
             margin-top: 30px;
@@ -71,6 +123,23 @@
                 <div class="stat-label">Gmail Users</div>
             </div>
         </div>
+        <div class="controls">
+            <div class="control-group">
+                <label for="category-filter">Focus segment</label>
+                <select id="category-filter">
+                    <option value="All">All categories</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label for="top-n-input">Top domains shown</label>
+                <div class="top-n-wrapper">
+                    <input id="top-n-input" type="number" min="5" max="1000" step="5" value="100">
+                    <button id="top-n-reset" type="button">Show all</button>
+                </div>
+                <small id="top-n-helper">Displaying top 100 domains when a specific category is selected.</small>
+            </div>
+        </div>
+        <p id="focus-note" class="focus-note">Currently viewing all categories.</p>
     </div>
     
     <div class="chart-container">
@@ -96,6 +165,26 @@
             'microsoft.com', 'apple.com', 'google.com'
         ]);
 
+        const DEFAULT_TOP_N = 100;
+        let fullDomainData = [];
+        let currentCategory = 'All';
+        let currentTopLimit = DEFAULT_TOP_N;
+        let showAllInCategory = false;
+        let chartInitialized = false;
+
+        const chartLayout = {
+            font: { family: 'Segoe UI, Arial, sans-serif', size: 12 },
+            margin: { l: 0, r: 0, b: 0, t: 0 },
+            sunburstcolorway: ['#3498db', '#e74c3c', '#f39c12', '#2ecc71', '#9b59b6', '#1abc9c', '#34495e']
+        };
+
+        const chartConfig = {
+            responsive: true,
+            displayModeBar: true,
+            displaylogo: false,
+            modeBarButtonsToRemove: ['pan2d', 'lasso2d', 'select2d', 'autoScale2d']
+        };
+
         function categorizeDomain(domain) {
             if (personalDomains.has(domain)) {
                 return 'Personal Email';
@@ -119,47 +208,20 @@
             return num.toLocaleString('en-US');
         }
 
-        function buildSunburst(data) {
-            const labels = ['Total'];
-            const parents = [''];
-            const values = [0];
-            const hovertext = ['Total Subscribers'];
-            const categoryMap = new Map();
+        function getCategories(data) {
+            const categorySet = new Set();
+            data.forEach(entry => categorySet.add(categorizeDomain(entry.domain)));
+            return Array.from(categorySet).sort();
+        }
 
-            let totalCount = 0;
-
-            data.forEach(entry => {
-                totalCount += entry.count;
-                const category = categorizeDomain(entry.domain);
-
-                if (!categoryMap.has(category)) {
-                    labels.push(category);
-                    parents.push('Total');
-                    values.push(0);
-                    hovertext.push(`${category}`);
-                    categoryMap.set(category, labels.length - 1);
-                }
-
-                const categoryIndex = categoryMap.get(category);
-                values[categoryIndex] += entry.count;
-
-                labels.push(entry.domain);
-                parents.push(category);
-                values.push(entry.count);
-                hovertext.push(`${entry.domain}`);
+        function populateCategoryOptions(categories) {
+            const select = document.getElementById('category-filter');
+            categories.forEach(category => {
+                const option = document.createElement('option');
+                option.value = category;
+                option.textContent = category;
+                select.appendChild(option);
             });
-
-            values[0] = totalCount;
-
-            return {
-                type: 'sunburst',
-                labels,
-                parents,
-                values,
-                branchvalues: 'total',
-                hovertemplate: '<b>%{label}</b><br>Count: %{value:,}<br>Share: %{percentParent:.1%}<extra></extra>',
-                insidetextorientation: 'radial'
-            };
         }
 
         function updateStats(data) {
@@ -174,6 +236,173 @@
             document.getElementById('summary-text').textContent = `Interactive breakdown of ${formatNumber(totalSubscribers)} subscribers across ${formatNumber(uniqueDomains)} unique domains.`;
         }
 
+        function buildAllSunburst(data) {
+            const totalSubscribers = data.reduce((sum, entry) => sum + entry.count, 0);
+            const labels = ['Total'];
+            const parents = [''];
+            const values = [totalSubscribers];
+            const categoryMap = new Map();
+
+            data.forEach(entry => {
+                const category = categorizeDomain(entry.domain);
+                if (!categoryMap.has(category)) {
+                    categoryMap.set(category, labels.length);
+                    labels.push(category);
+                    parents.push('Total');
+                    values.push(0);
+                }
+
+                const categoryIndex = categoryMap.get(category);
+                values[categoryIndex] += entry.count;
+
+                labels.push(entry.domain);
+                parents.push(category);
+                values.push(entry.count);
+            });
+
+            return {
+                trace: {
+                    type: 'sunburst',
+                    labels,
+                    parents,
+                    values,
+                    branchvalues: 'total',
+                    hovertemplate: '<b>%{label}</b><br>Count: %{value:,}<br>Share: %{percentParent:.1%}<extra></extra>',
+                    insidetextorientation: 'radial'
+                },
+                focusNote: `Currently viewing all categories (${formatNumber(data.length)} unique domains). Select a segment from the dropdown to zoom in.`,
+                helperText: 'Select a specific segment to enable the top-domain controls.',
+                controlsDisabled: true
+            };
+        }
+
+        function buildCategorySunburst(data, category, options) {
+            const filtered = data.filter(entry => categorizeDomain(entry.domain) === category)
+                                 .sort((a, b) => b.count - a.count);
+
+            const totalDomains = filtered.length;
+            const totalCount = filtered.reduce((sum, entry) => sum + entry.count, 0);
+
+            let displayed = filtered;
+            let remainderCount = 0;
+
+            if (!options.showAll && Number.isFinite(options.topLimit) && options.topLimit < filtered.length) {
+                displayed = filtered.slice(0, options.topLimit);
+                const displayedTotal = displayed.reduce((sum, entry) => sum + entry.count, 0);
+                remainderCount = totalCount - displayedTotal;
+            }
+
+            const labels = [category];
+            const parents = [''];
+            const values = [totalCount];
+
+            displayed.forEach(entry => {
+                labels.push(entry.domain);
+                parents.push(category);
+                values.push(entry.count);
+            });
+
+            if (remainderCount > 0) {
+                labels.push('Other domains');
+                parents.push(category);
+                values.push(remainderCount);
+            }
+
+            const showingAll = remainderCount === 0;
+            const displayedDomains = showingAll ? totalDomains : displayed.length;
+
+            const focusNote = showingAll
+                ? `Viewing ${category}: showing all ${formatNumber(totalDomains)} domains (${formatNumber(totalCount)} subscribers).`
+                : `Viewing ${category}: top ${formatNumber(displayedDomains)} of ${formatNumber(totalDomains)} domains (${formatNumber(totalCount)} subscribers).`;
+
+            const helperText = showingAll
+                ? `Showing all ${formatNumber(totalDomains)} domains in ${category}.`
+                : `Showing top ${formatNumber(displayedDomains)} of ${formatNumber(totalDomains)} domains. ${formatNumber(totalDomains - displayedDomains)} additional domains are grouped as "Other domains".`;
+
+            return {
+                trace: {
+                    type: 'sunburst',
+                    labels,
+                    parents,
+                    values,
+                    branchvalues: 'total',
+                    hovertemplate: '<b>%{label}</b><br>Count: %{value:,}<br>Share: %{percentParent:.1%}<extra></extra>',
+                    insidetextorientation: 'radial',
+                    maxdepth: 2
+                },
+                focusNote,
+                helperText,
+                controlsDisabled: false,
+                showingAll
+            };
+        }
+
+        function renderSunburst() {
+            const options = {
+                topLimit: currentTopLimit,
+                showAll: showAllInCategory
+            };
+
+            const buildResult = currentCategory === 'All'
+                ? buildAllSunburst(fullDomainData)
+                : buildCategorySunburst(fullDomainData, currentCategory, options);
+
+            if (!chartInitialized) {
+                Plotly.newPlot('sunburst-chart', [buildResult.trace], chartLayout, chartConfig);
+                chartInitialized = true;
+            } else {
+                Plotly.react('sunburst-chart', [buildResult.trace], chartLayout, chartConfig);
+            }
+
+            document.getElementById('focus-note').textContent = buildResult.focusNote;
+
+            const topNInput = document.getElementById('top-n-input');
+            const topNReset = document.getElementById('top-n-reset');
+            const topNHelper = document.getElementById('top-n-helper');
+
+            const controlsDisabled = buildResult.controlsDisabled;
+            topNInput.disabled = controlsDisabled;
+            topNReset.disabled = controlsDisabled;
+            topNHelper.textContent = buildResult.helperText;
+
+            if (controlsDisabled) {
+                topNInput.value = DEFAULT_TOP_N;
+            }
+        }
+
+        function attachEventHandlers() {
+            const categorySelect = document.getElementById('category-filter');
+            const topNInput = document.getElementById('top-n-input');
+            const topNReset = document.getElementById('top-n-reset');
+
+            categorySelect.addEventListener('change', () => {
+                currentCategory = categorySelect.value;
+                currentTopLimit = DEFAULT_TOP_N;
+                showAllInCategory = false;
+                topNInput.value = DEFAULT_TOP_N;
+                renderSunburst();
+            });
+
+            topNInput.addEventListener('change', () => {
+                const min = parseInt(topNInput.min, 10);
+                const max = parseInt(topNInput.max, 10);
+                let value = parseInt(topNInput.value, 10);
+                if (Number.isNaN(value)) {
+                    value = DEFAULT_TOP_N;
+                }
+                value = Math.min(Math.max(value, min), max);
+                topNInput.value = value;
+                currentTopLimit = value;
+                showAllInCategory = false;
+                renderSunburst();
+            });
+
+            topNReset.addEventListener('click', () => {
+                showAllInCategory = true;
+                renderSunburst();
+            });
+        }
+
         fetch('domain_analysis/domain_analysis.json')
             .then(response => {
                 if (!response.ok) {
@@ -182,21 +411,11 @@
                 return response.json();
             })
             .then(domainData => {
-                updateStats(domainData);
-                const sunburstData = buildSunburst(domainData);
-                const layout = {
-                    font: { family: 'Segoe UI, Arial, sans-serif', size: 12 },
-                    margin: { l: 0, r: 0, b: 0, t: 0 },
-                    sunburstcolorway: ['#3498db', '#e74c3c', '#f39c12', '#2ecc71', '#9b59b6', '#1abc9c', '#34495e']
-                };
-                const config = {
-                    responsive: true,
-                    displayModeBar: true,
-                    displaylogo: false,
-                    modeBarButtonsToRemove: ['pan2d', 'lasso2d', 'select2d', 'autoScale2d']
-                };
-
-                Plotly.newPlot('sunburst-chart', [sunburstData], layout, config);
+                fullDomainData = domainData;
+                updateStats(fullDomainData);
+                populateCategoryOptions(getCategories(fullDomainData));
+                attachEventHandlers();
+                renderSunburst();
             })
             .catch(error => {
                 document.getElementById('summary-text').textContent = 'Unable to load domain data.';
